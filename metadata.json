@@ -1,0 +1,7 @@
+{
+  "name": "星际闪卡学习器 (Interstellar Flashcard Learner)",
+  "description": "A futuristic, galaxy-themed spaced repetition learning app with smart scoring, subject tree navigation, and interactive image hotspots.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
