@@ -7,8 +7,8 @@ export interface Hotspot {
 }
 
 export enum FlashcardMode {
-  MODE_A = 'MODE_A', // Full vs Keywords
-  MODE_B = 'MODE_B'  // Q&A with Hotspots
+  MODE_A = 'MODE_A', // 语义模式
+  MODE_B = 'MODE_B'  // 视觉锚点
 }
 
 export interface Flashcard {
@@ -18,8 +18,8 @@ export interface Flashcard {
   back: string;
   keywords: string[];
   imageUrl?: string;
-  hotspots?: Hotspot[];
-  nextReview: number; // timestamp
+  hotspots: Hotspot[];
+  nextReview: number;
   interval: number;
   repetition: number;
   easiness: number;
@@ -31,12 +31,28 @@ export interface Subject {
   name: string;
   parentId: string | null;
   level: 'category' | 'subject' | 'book' | 'chapter';
+  documentUrl?: string; 
+  documentType?: 'pdf' | 'text' | 'image' | 'word' | 'ppt';
+  documentName?: string;
 }
 
 export interface ScheduleTask {
   id: string;
-  day: number; // 0-6 (Mon-Sun)
-  timeSlot: number; // 8, 10, 12...
+  day: number;
+  timeSlot: number;
   subjectId: string;
   isCompleted: boolean;
+}
+
+export interface ProgressData {
+  date: string;
+  value: number; 
+}
+
+export type ThemeType = 'night' | 'day';
+export type LanguageType = 'zh' | 'en';
+
+export interface AppSettings {
+  theme: ThemeType;
+  language: LanguageType;
 }

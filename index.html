@@ -8,44 +8,77 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at bottom right, #1a0b2e 0%, #05020a 100%);
+      --glass-bg: rgba(15, 10, 25, 0.4);
+      --text-main: #e0e0e0;
+      --accent: #a855f7;
+      --star-color: white;
+    }
+
+    [data-theme='day'] {
+      --bg-gradient: radial-gradient(circle at top left, #fff0f5 0%, #ffe4e1 100%);
+      --glass-bg: rgba(255, 255, 255, 0.5);
+      --text-main: #4a4a4a;
+      --accent: #ec4899;
+      --star-color: #ec4899;
+    }
+
     body {
       margin: 0;
       font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
       overflow: hidden;
-      background: radial-gradient(circle at top right, #1a0b2e, #0f051a, #000000);
-      color: #e0e0e0;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      transition: background 0.5s ease;
     }
-    .glass {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    .space-bg {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-gradient);
+      z-index: -20;
+    }
+    .stars-container {
+      position: fixed;
+      inset: 0;
+      z-index: -15;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      background: var(--star-color);
+      border-radius: 50%;
+      opacity: 0.5;
+      animation: twinkle var(--duration) infinite ease-in-out;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.1); }
     }
     .shooting-star {
       position: absolute;
-      width: 2px;
-      height: 2px;
-      background: white;
-      border-radius: 50%;
+      width: 1px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--star-color), transparent);
       opacity: 0;
-      animation: shoot 3s infinite linear;
+      animation: shoot var(--speed) infinite linear;
     }
     @keyframes shoot {
-      0% { transform: translate(0, 0); opacity: 0; }
-      10% { opacity: 1; }
-      50% { transform: translate(300px, 300px); opacity: 0; }
-      100% { opacity: 0; }
+      0% { transform: translate(0, 0) rotate(35deg); opacity: 0; width: 0; }
+      10% { opacity: 1; width: 150px; }
+      20% { transform: translate(600px, 420px) rotate(35deg); opacity: 0; width: 0; }
+      100% { transform: translate(600px, 420px) rotate(35deg); opacity: 0; }
     }
-    ::-webkit-scrollbar {
-      width: 4px;
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-    }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
   </style>
 <script type="importmap">
 {
@@ -55,17 +88,44 @@
     "framer-motion": "https://esm.sh/framer-motion@^12.34.0",
     "@google/genai": "https://esm.sh/@google/genai@^1.40.0",
     "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
-    "lucide-react": "https://esm.sh/lucide-react@^0.563.0"
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
+    "tesseract.js": "https://esm.sh/tesseract.js@^5.1.0"
   }
 }
 </script>
 </head>
 <body>
   <div id="root"></div>
-  <div class="fixed inset-0 pointer-events-none -z-10">
-    <div class="shooting-star" style="top: 10%; left: 20%; animation-delay: 0s;"></div>
-    <div class="shooting-star" style="top: 30%; left: 80%; animation-delay: 1.5s;"></div>
-    <div class="shooting-star" style="top: 60%; left: 40%; animation-delay: 4s;"></div>
-  </div>
+  <div class="space-bg"></div>
+  <div class="stars-container" id="stars-host"></div>
+  <script>
+    const host = document.getElementById('stars-host');
+    function createStars() {
+      host.innerHTML = '';
+      for(let i=0; i<200; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2 + 0.5;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.setProperty('--duration', (3 + Math.random() * 7) + 's');
+        star.style.animationDelay = Math.random() * 5 + 's';
+        host.appendChild(star);
+      }
+    }
+    createStars();
+    // Shooting stars
+    for(let i=0; i<6; i++) {
+      const s = document.createElement('div');
+      s.className = 'shooting-star';
+      s.style.left = (Math.random() * 80) + '%';
+      s.style.top = (Math.random() * 40) + '%';
+      s.style.setProperty('--speed', (4 + Math.random() * 8) + 's');
+      s.style.animationDelay = (Math.random() * 15) + 's';
+      host.appendChild(s);
+    }
+  </script>
 </body>
 </html>
